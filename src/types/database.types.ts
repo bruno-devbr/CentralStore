@@ -403,23 +403,18 @@ export type Database = {
       products: {
         Row: {
           availability_status: string
-          barcode: string | null
           brand: string | null
           category_id: string
           created_at: string
           description: string
           dimensions: Json | null
           discount_percentage: number
-          dummyjson_created_at: string | null
           dummyjson_id: number
-          dummyjson_updated_at: string | null
           id: string
           is_active: boolean
           minimum_order_quantity: number
           price: number
-          qr_code: string | null
           rating: number
-          return_policy: string | null
           shipping_information: string | null
           sku: string | null
           stock: number
@@ -432,23 +427,18 @@ export type Database = {
         ComputedFields: never
         Insert: {
           availability_status: string
-          barcode?: string | null
           brand?: string | null
           category_id: string
           created_at?: string
           description: string
           dimensions?: Json | null
           discount_percentage: number
-          dummyjson_created_at?: string | null
           dummyjson_id: number
-          dummyjson_updated_at?: string | null
           id?: string
           is_active?: boolean
           minimum_order_quantity: number
           price: number
-          qr_code?: string | null
           rating: number
-          return_policy?: string | null
           shipping_information?: string | null
           sku?: string | null
           stock: number
@@ -460,23 +450,18 @@ export type Database = {
         }
         Update: {
           availability_status?: string
-          barcode?: string | null
           brand?: string | null
           category_id?: string
           created_at?: string
           description?: string
           dimensions?: Json | null
           discount_percentage?: number
-          dummyjson_created_at?: string | null
           dummyjson_id?: number
-          dummyjson_updated_at?: string | null
           id?: string
           is_active?: boolean
           minimum_order_quantity?: number
           price?: number
-          qr_code?: string | null
           rating?: number
-          return_policy?: string | null
           shipping_information?: string | null
           sku?: string | null
           stock?: number
