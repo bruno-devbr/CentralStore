@@ -2,6 +2,7 @@ import { ErrorInterface } from "@/types/error";
 import { AuthError } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { ZodError, flattenError } from "zod";
+import { AppError } from "../errors/AppError";
 
 // Converts application errors into standardized API responses.
 export function getError(error: unknown): NextResponse<ErrorInterface> {
@@ -36,6 +37,19 @@ export function getError(error: unknown): NextResponse<ErrorInterface> {
         code: "AUTHENTICATION_ERROR",
         message: error.message,
         status: 400,
+      },
+    };
+  }
+
+  // Handle AppError for generic errors
+  if (error instanceof AppError) {
+    errorObj = {
+      success: false,
+      error: {
+        message: error.message,
+        code: error.code,
+        status: error.status,
+        details: error.details,
       },
     };
   }

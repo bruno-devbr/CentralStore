@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
 
     // Builds the callback URL used after authentication.
     // The original destination is passed through the "next" query parameter.
-    const redirectTo = `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback?next=${encodeURIComponent(schema.data.redirect)}`;
+    const redirectTo = `${process.env.NEXT_PUBLIC_SITE_URL}/api/auth/callback?next=${encodeURIComponent(schema.data.redirect)}`;
 
     // Handles registration through GitHub or Google OAuth.
     if (provider === "github" || provider === "google") {
