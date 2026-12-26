@@ -1,5 +1,5 @@
 import { getError } from "@/lib/api/getError";
-import { RegisterBodySchema } from "@/lib/schemas/register";
+import { AuthBodySchema } from "@/lib/schemas/authSchema";
 import { createClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
 
     // Parses the request body and validates it against the registration schema.
     const body = await req.json();
-    const schema = RegisterBodySchema.safeParse(body);
+    const schema = AuthBodySchema.safeParse(body);
 
     // Throws validation errors to be handled by the centralized error handler.
     if (!schema.success) {

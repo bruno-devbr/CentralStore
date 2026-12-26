@@ -9,10 +9,10 @@ const redirectSchema = z.url().refine((url) => {
   return parsedUrl.origin === siteUrl.origin;
 }, "Invalid redirect URL");
 
-// Validates registration request data based on the selected authentication provider.
+// Validates authentication request data based on the selected provider.
 // Each provider has its own required fields.
-export const RegisterBodySchema = z.discriminatedUnion("provider", [
-  // Email registration requires user credentials and profile information.
+export const AuthBodySchema = z.discriminatedUnion("provider", [
+  // Email authentication requires user credentials and profile information.
   z.object({
     provider: z.literal("email"),
     redirect: redirectSchema,
@@ -24,7 +24,7 @@ export const RegisterBodySchema = z.discriminatedUnion("provider", [
     }),
   }),
 
-  // OAuth registration only requires the provider and redirect destination.
+  // OAuth authentication only requires the provider and redirect destination.
   z.object({
     provider: z.enum(["github", "google"]),
     redirect: redirectSchema,
