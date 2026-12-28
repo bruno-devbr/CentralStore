@@ -3,20 +3,22 @@ capabilities {
   +postgresDriver
 }
 
+namespace unbound {
+  role authenticated {
+  }
+}
+
+// User
 model User {
   id        Uuid     @id
   name      String
   email     String   @unique
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @default(now()) @onUpdate(now()) @map("updated_at")
+  addresses Adress[]
 
   @@map("users")
   @@rls
-}
-
-namespace unbound {
-  role authenticated {
-  }
 }
 
 policy_select user_read_own {
@@ -30,4 +32,51 @@ policy_update user_update_own {
   roles = [authenticated]
   using = sql`id = auth.uid()`
   withCheck = sql`id = auth.uid()`
+}
+
+// Adress
+model Adress {
+  id            Uuid     @id @onCreate(uuid())
+  userID        Uuid     @map("user_id")
+  name          String
+  recipientName String   @map("recipient_name")
+  postalCode    String   @map("postal_code")
+  street        String
+  number        String
+  complement    String?
+  neighborhood  String
+  city          String
+  state         String
+  isDefault     Boolean  @default(false) @map("is_default")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @default(now()) @onUpdate(now()) @map("updated_at")
+  user          User     @relation(fields: [userID], references: [id], onDelete: Cascade)
+
+  @@map("addresses")
+  @@rls
+}
+
+policy_select user_read_adress {
+  target = Adress
+  roles = [authenticated]
+  using = sql`user_id = auth.uid()`
+}
+
+policy_insert user_create_adress {
+  target = Adress
+  roles = [authenticated]
+  withCheck = sql`user_id = auth.uid()`
+}
+
+policy_update user_update_adress {
+  target = Adress
+  roles = [authenticated]
+  using = sql`user_id = auth.uid()`
+  withCheck = sql`user_id = auth.uid()`
+}
+
+policy_delete user_delete_adress {
+  target = Adress
+  roles = [authenticated]
+  using = sql`user_id = auth.uid()`
 }
