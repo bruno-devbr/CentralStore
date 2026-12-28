@@ -1,0 +1,33 @@
+// use prisma-8
+capabilities {
+  +postgresDriver
+}
+
+model User {
+  id        Uuid     @id
+  name      String
+  email     String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @onUpdate(now()) @map("updated_at")
+
+  @@map("users")
+  @@rls
+}
+
+namespace unbound {
+  role authenticated {
+  }
+}
+
+policy_select user_read_own {
+  target = User
+  roles = [authenticated]
+  using = sql`id = auth.uid()`
+}
+
+policy_update user_update_own {
+  target = User
+  roles = [authenticated]
+  using = sql`id = auth.uid()`
+  withCheck = sql`id = auth.uid()`
+}
