@@ -11,7 +11,8 @@ namespace unbound {
 // User
 model User {
   id        Uuid     @id
-  name      String
+  firstName String   @map("first_name")
+  lastName  String   @map("last_name")
   email     String   @unique
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @default(now()) @onUpdate(now()) @map("updated_at")
@@ -47,6 +48,7 @@ model Adress {
   neighborhood  String
   city          String
   state         String
+  country       String
   isDefault     Boolean  @default(false) @map("is_default")
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @default(now()) @onUpdate(now()) @map("updated_at")

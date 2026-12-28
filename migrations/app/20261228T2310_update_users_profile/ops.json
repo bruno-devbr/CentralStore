@@ -1,0 +1,244 @@
+[
+  {
+    "id": "renameColumn.users.name",
+    "label": "Rename column \"users\".\"name\" to \"first_name\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "first_name",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"name\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "name"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"name\" on \"users\""
+        }
+      },
+      {
+        "description": "ensure column \"first_name\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "first_name"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"first_name\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename column \"name\" to \"first_name\"",
+        "sql": "ALTER TABLE \"public\".\"users\" RENAME COLUMN \"name\" TO \"first_name\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"first_name\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "first_name"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"first_name\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"name\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "name"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"name\" on \"users\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.addresses.country",
+    "label": "Add column country to addresses",
+    "summary": "Adds column country to table addresses",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "addresses"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"country\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "addresses",
+          "country"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"country\" on \"addresses\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"country\"",
+        "sql": "ALTER TABLE \"public\".\"addresses\" ADD COLUMN \"country\" text DEFAULT ('') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"country\"",
+        "sql": "ALTER TABLE \"public\".\"addresses\" ALTER COLUMN \"country\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"country\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "addresses",
+          "country"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"country\" on \"addresses\""
+        }
+      },
+      {
+        "description": "verify column \"country\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "addresses",
+          "country",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"country\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "addresses",
+          "country"
+        ]
+      },
+      {
+        "description": "verify column \"country\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "addresses",
+          "country",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.users.last_name",
+    "label": "Add column last_name to users",
+    "summary": "Adds column last_name to table users",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "users"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"last_name\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "last_name"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"last_name\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"last_name\"",
+        "sql": "ALTER TABLE \"public\".\"users\" ADD COLUMN \"last_name\" text DEFAULT ('') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"last_name\"",
+        "sql": "ALTER TABLE \"public\".\"users\" ALTER COLUMN \"last_name\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"last_name\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "last_name"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"last_name\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"last_name\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "last_name",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"last_name\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "last_name"
+        ]
+      },
+      {
+        "description": "verify column \"last_name\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "last_name",
+          "text"
+        ]
+      }
+    ]
+  }
+]

@@ -33,6 +33,13 @@
                   "kind": "scalar"
                 }
               },
+              "country": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -150,6 +157,9 @@
                 "complement": {
                   "column": "complement"
                 },
+                "country": {
+                  "column": "country"
+                },
                 "createdAt": {
                   "column": "created_at"
                 },
@@ -210,6 +220,13 @@
                   "kind": "scalar"
                 }
               },
+              "firstName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -217,7 +234,7 @@
                   "kind": "scalar"
                 }
               },
-              "name": {
+              "lastName": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -260,11 +277,14 @@
                 "email": {
                   "column": "email"
                 },
+                "firstName": {
+                  "column": "first_name"
+                },
                 "id": {
                   "column": "id"
                 },
-                "name": {
-                  "column": "name"
+                "lastName": {
+                  "column": "last_name"
                 },
                 "updatedAt": {
                   "column": "updated_at"
@@ -388,6 +408,11 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "country": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
                 },
                 "created_at": {
                   "codecId": "pg/timestamptz-date@1",
@@ -526,12 +551,17 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "first_name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
-                "name": {
+                "last_name": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
@@ -585,7 +615,7 @@
         "kind": "postgres-unbound-schema"
       }
     },
-    "storageHash": "a8cfe73e90e222c3d0d611f6fb3606377ddd89471eb74f735407470a2144b1a9"
+    "storageHash": "05a1aefd0b2bc2c3f8618404fbee17822e43860aa90fbd6cd7da99f29f9457ca"
   },
   "execution": {
     "executionHash": "c256be67750c3796b956bb5f9dbdf9948a88bee6c2d09fb011f7089c6a2ed56c",
