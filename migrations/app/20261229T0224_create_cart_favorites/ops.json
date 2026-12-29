@@ -1,0 +1,1416 @@
+[
+  {
+    "id": "table.cart",
+    "label": "Create table \"cart\"",
+    "summary": "Creates table \"cart\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "cart"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"cart\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"cart\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"cart\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"cart\"",
+        "sql": "CREATE TABLE \"public\".\"cart\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"updated_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"user_id\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"cart\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"cart\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"cart\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.cart_items",
+    "label": "Create table \"cart_items\"",
+    "summary": "Creates table \"cart_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "cart_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"cart_items\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"cart_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"cart_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"cart_items\"",
+        "sql": "CREATE TABLE \"public\".\"cart_items\" (\n  \"cart_id\" uuid NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"product_id\" uuid NOT NULL,\n  \"quantity\" int4 DEFAULT 1 NOT NULL,\n  \"updated_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"cart_item_quantity_positive_4402679f\" CHECK (quantity > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"cart_items\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"cart_items\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"cart_items\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.favorites",
+    "label": "Create table \"favorites\"",
+    "summary": "Creates table \"favorites\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "favorites"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"favorites\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"favorites\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"favorites\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"favorites\"",
+        "sql": "CREATE TABLE \"public\".\"favorites\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"product_id\" uuid NOT NULL,\n  \"user_id\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"favorites\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"favorites\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"favorites\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.cart.cart_user_id_key",
+    "label": "Add unique constraint on \"cart\" (user_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "cart_user_id_key",
+        "table": "cart"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"cart_user_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cart_user_id_key",
+          "public",
+          "\"public\".\"cart\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"cart_user_id_key\" on \"cart\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"cart_user_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"cart\" ADD CONSTRAINT \"cart_user_id_key\" UNIQUE (\"user_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"cart_user_id_key\" exists on (user_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "cart_user_id_key",
+          "public",
+          "\"public\".\"cart\"",
+          "u",
+          "[\"user_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.cart_items.cart_items_cart_id_product_id_key",
+    "label": "Add unique constraint on \"cart_items\" (cart_id, product_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "cart_items_cart_id_product_id_key",
+        "table": "cart_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"cart_items_cart_id_product_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cart_items_cart_id_product_id_key",
+          "public",
+          "\"public\".\"cart_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"cart_items_cart_id_product_id_key\" on \"cart_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"cart_items_cart_id_product_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"cart_items\" ADD CONSTRAINT \"cart_items_cart_id_product_id_key\" UNIQUE (\"cart_id\", \"product_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"cart_items_cart_id_product_id_key\" exists on (cart_id, product_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "cart_items_cart_id_product_id_key",
+          "public",
+          "\"public\".\"cart_items\"",
+          "u",
+          "[\"cart_id\",\"product_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.favorites.favorites_user_id_product_id_key",
+    "label": "Add unique constraint on \"favorites\" (user_id, product_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "favorites_user_id_product_id_key",
+        "table": "favorites"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"favorites_user_id_product_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "favorites_user_id_product_id_key",
+          "public",
+          "\"public\".\"favorites\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"favorites_user_id_product_id_key\" on \"favorites\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"favorites_user_id_product_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"favorites\" ADD CONSTRAINT \"favorites_user_id_product_id_key\" UNIQUE (\"user_id\", \"product_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"favorites_user_id_product_id_key\" exists on (user_id, product_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "favorites_user_id_product_id_key",
+          "public",
+          "\"public\".\"favorites\"",
+          "u",
+          "[\"user_id\",\"product_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.cart_items.cart_items_cart_id_idx_0b3cd05c",
+    "label": "Create index \"cart_items_cart_id_idx_0b3cd05c\" on \"cart_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "cart_items_cart_id_idx_0b3cd05c",
+        "table": "cart_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"cart_items_cart_id_idx_0b3cd05c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"cart_items_cart_id_idx_0b3cd05c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"cart_items_cart_id_idx_0b3cd05c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"cart_items_cart_id_idx_0b3cd05c\"",
+        "sql": "CREATE INDEX \"cart_items_cart_id_idx_0b3cd05c\" ON \"public\".\"cart_items\" (\"cart_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"cart_items_cart_id_idx_0b3cd05c\" exists on \"cart_items\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"cart_items_cart_id_idx_0b3cd05c\"",
+          "i",
+          "I",
+          "\"public\".\"cart_items\"",
+          "btree",
+          "[\"cart_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.cart_items.cart_items_product_id_idx_22a2b7d2",
+    "label": "Create index \"cart_items_product_id_idx_22a2b7d2\" on \"cart_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "cart_items_product_id_idx_22a2b7d2",
+        "table": "cart_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"cart_items_product_id_idx_22a2b7d2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"cart_items_product_id_idx_22a2b7d2\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"cart_items_product_id_idx_22a2b7d2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"cart_items_product_id_idx_22a2b7d2\"",
+        "sql": "CREATE INDEX \"cart_items_product_id_idx_22a2b7d2\" ON \"public\".\"cart_items\" (\"product_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"cart_items_product_id_idx_22a2b7d2\" exists on \"cart_items\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"cart_items_product_id_idx_22a2b7d2\"",
+          "i",
+          "I",
+          "\"public\".\"cart_items\"",
+          "btree",
+          "[\"product_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.favorites.favorites_product_id_idx_22a2b7d2",
+    "label": "Create index \"favorites_product_id_idx_22a2b7d2\" on \"favorites\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "favorites_product_id_idx_22a2b7d2",
+        "table": "favorites"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"favorites_product_id_idx_22a2b7d2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"favorites_product_id_idx_22a2b7d2\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"favorites_product_id_idx_22a2b7d2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"favorites_product_id_idx_22a2b7d2\"",
+        "sql": "CREATE INDEX \"favorites_product_id_idx_22a2b7d2\" ON \"public\".\"favorites\" (\"product_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"favorites_product_id_idx_22a2b7d2\" exists on \"favorites\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"favorites_product_id_idx_22a2b7d2\"",
+          "i",
+          "I",
+          "\"public\".\"favorites\"",
+          "btree",
+          "[\"product_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.favorites.favorites_user_id_idx_6c952402",
+    "label": "Create index \"favorites_user_id_idx_6c952402\" on \"favorites\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "favorites_user_id_idx_6c952402",
+        "table": "favorites"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"favorites_user_id_idx_6c952402\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"favorites_user_id_idx_6c952402\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"favorites_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"favorites_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"favorites_user_id_idx_6c952402\" ON \"public\".\"favorites\" (\"user_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"favorites_user_id_idx_6c952402\" exists on \"favorites\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"favorites_user_id_idx_6c952402\"",
+          "i",
+          "I",
+          "\"public\".\"favorites\"",
+          "btree",
+          "[\"user_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.cart.cart_user_id_fkey",
+    "label": "Add foreign key \"cart_user_id_fkey\" on \"cart\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "cart_user_id_fkey",
+        "table": "cart"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"cart_user_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cart_user_id_fkey",
+          "public",
+          "\"public\".\"cart\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"cart_user_id_fkey\" on \"cart\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"cart_user_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"cart\"\nADD CONSTRAINT \"cart_user_id_fkey\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"users\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"cart_user_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "cart_user_id_fkey",
+          "public",
+          "\"public\".\"cart\"",
+          "f",
+          "[\"user_id\"]",
+          "\"public\".\"users\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.cart_items.cart_items_cart_id_fkey",
+    "label": "Add foreign key \"cart_items_cart_id_fkey\" on \"cart_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "cart_items_cart_id_fkey",
+        "table": "cart_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"cart_items_cart_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cart_items_cart_id_fkey",
+          "public",
+          "\"public\".\"cart_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"cart_items_cart_id_fkey\" on \"cart_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"cart_items_cart_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"cart_items\"\nADD CONSTRAINT \"cart_items_cart_id_fkey\"\nFOREIGN KEY (\"cart_id\")\nREFERENCES \"public\".\"cart\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"cart_items_cart_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "cart_items_cart_id_fkey",
+          "public",
+          "\"public\".\"cart_items\"",
+          "f",
+          "[\"cart_id\"]",
+          "\"public\".\"cart\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.cart_items.cart_items_product_id_fkey",
+    "label": "Add foreign key \"cart_items_product_id_fkey\" on \"cart_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "cart_items_product_id_fkey",
+        "table": "cart_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"cart_items_product_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cart_items_product_id_fkey",
+          "public",
+          "\"public\".\"cart_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"cart_items_product_id_fkey\" on \"cart_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"cart_items_product_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"cart_items\"\nADD CONSTRAINT \"cart_items_product_id_fkey\"\nFOREIGN KEY (\"product_id\")\nREFERENCES \"public\".\"products\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"cart_items_product_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "cart_items_product_id_fkey",
+          "public",
+          "\"public\".\"cart_items\"",
+          "f",
+          "[\"product_id\"]",
+          "\"public\".\"products\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.favorites.favorites_product_id_fkey",
+    "label": "Add foreign key \"favorites_product_id_fkey\" on \"favorites\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "favorites_product_id_fkey",
+        "table": "favorites"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"favorites_product_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "favorites_product_id_fkey",
+          "public",
+          "\"public\".\"favorites\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"favorites_product_id_fkey\" on \"favorites\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"favorites_product_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"favorites\"\nADD CONSTRAINT \"favorites_product_id_fkey\"\nFOREIGN KEY (\"product_id\")\nREFERENCES \"public\".\"products\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"favorites_product_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "favorites_product_id_fkey",
+          "public",
+          "\"public\".\"favorites\"",
+          "f",
+          "[\"product_id\"]",
+          "\"public\".\"products\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.favorites.favorites_user_id_fkey",
+    "label": "Add foreign key \"favorites_user_id_fkey\" on \"favorites\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "favorites_user_id_fkey",
+        "table": "favorites"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"favorites_user_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "favorites_user_id_fkey",
+          "public",
+          "\"public\".\"favorites\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"favorites_user_id_fkey\" on \"favorites\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"favorites_user_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"favorites\"\nADD CONSTRAINT \"favorites_user_id_fkey\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"users\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"favorites_user_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "favorites_user_id_fkey",
+          "public",
+          "\"public\".\"favorites\"",
+          "f",
+          "[\"user_id\"]",
+          "\"public\".\"users\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.cart",
+    "label": "Enable row-level security on \"cart\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "cart"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"cart\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "cart"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"cart\"",
+        "sql": "ALTER TABLE \"public\".\"cart\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"cart\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "cart"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.cart_items",
+    "label": "Enable row-level security on \"cart_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "cart_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"cart_items\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "cart_items"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"cart_items\"",
+        "sql": "ALTER TABLE \"public\".\"cart_items\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"cart_items\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "cart_items"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.favorites",
+    "label": "Enable row-level security on \"favorites\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "favorites"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"favorites\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "favorites"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"favorites\"",
+        "sql": "ALTER TABLE \"public\".\"favorites\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"favorites\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "favorites"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.cart.user_create_cart_eaa56c54",
+    "label": "Create RLS policy \"user_create_cart_eaa56c54\" on \"cart\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "user_create_cart_eaa56c54",
+        "table": "cart"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"user_create_cart_eaa56c54\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "cart",
+          "user_create_cart_eaa56c54"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"user_create_cart_eaa56c54\" on \"cart\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"user_create_cart_eaa56c54\"",
+        "sql": "CREATE POLICY \"user_create_cart_eaa56c54\" ON \"public\".\"cart\" AS PERMISSIVE FOR INSERT TO authenticated WITH CHECK (user_id = auth.uid())",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"user_create_cart_eaa56c54\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "cart",
+          "user_create_cart_eaa56c54",
+          "INSERT",
+          "PERMISSIVE",
+          "[\"authenticated\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.cart.user_delete_cart_84193ebf",
+    "label": "Create RLS policy \"user_delete_cart_84193ebf\" on \"cart\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "user_delete_cart_84193ebf",
+        "table": "cart"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"user_delete_cart_84193ebf\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "cart",
+          "user_delete_cart_84193ebf"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"user_delete_cart_84193ebf\" on \"cart\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"user_delete_cart_84193ebf\"",
+        "sql": "CREATE POLICY \"user_delete_cart_84193ebf\" ON \"public\".\"cart\" AS PERMISSIVE FOR DELETE TO authenticated USING (user_id = auth.uid())",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"user_delete_cart_84193ebf\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "cart",
+          "user_delete_cart_84193ebf",
+          "DELETE",
+          "PERMISSIVE",
+          "[\"authenticated\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.cart.user_read_cart_ce0c24a1",
+    "label": "Create RLS policy \"user_read_cart_ce0c24a1\" on \"cart\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "user_read_cart_ce0c24a1",
+        "table": "cart"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"user_read_cart_ce0c24a1\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "cart",
+          "user_read_cart_ce0c24a1"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"user_read_cart_ce0c24a1\" on \"cart\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"user_read_cart_ce0c24a1\"",
+        "sql": "CREATE POLICY \"user_read_cart_ce0c24a1\" ON \"public\".\"cart\" AS PERMISSIVE FOR SELECT TO authenticated USING (user_id = auth.uid())",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"user_read_cart_ce0c24a1\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "cart",
+          "user_read_cart_ce0c24a1",
+          "SELECT",
+          "PERMISSIVE",
+          "[\"authenticated\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.cart.user_update_cart_02d9168f",
+    "label": "Create RLS policy \"user_update_cart_02d9168f\" on \"cart\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "user_update_cart_02d9168f",
+        "table": "cart"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"user_update_cart_02d9168f\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "cart",
+          "user_update_cart_02d9168f"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"user_update_cart_02d9168f\" on \"cart\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"user_update_cart_02d9168f\"",
+        "sql": "CREATE POLICY \"user_update_cart_02d9168f\" ON \"public\".\"cart\" AS PERMISSIVE FOR UPDATE TO authenticated USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid())",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"user_update_cart_02d9168f\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "cart",
+          "user_update_cart_02d9168f",
+          "UPDATE",
+          "PERMISSIVE",
+          "[\"authenticated\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.cart_items.user_create_cart_item_87e0da44",
+    "label": "Create RLS policy \"user_create_cart_item_87e0da44\" on \"cart_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "user_create_cart_item_87e0da44",
+        "table": "cart_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"user_create_cart_item_87e0da44\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "cart_items",
+          "user_create_cart_item_87e0da44"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"user_create_cart_item_87e0da44\" on \"cart_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"user_create_cart_item_87e0da44\"",
+        "sql": "CREATE POLICY \"user_create_cart_item_87e0da44\" ON \"public\".\"cart_items\" AS PERMISSIVE FOR INSERT TO authenticated WITH CHECK (EXISTS (\n  SELECT 1\n  FROM public.cart AS c\n  WHERE c.id = cart_id\n    AND c.user_id = auth.uid()\n))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"user_create_cart_item_87e0da44\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "cart_items",
+          "user_create_cart_item_87e0da44",
+          "INSERT",
+          "PERMISSIVE",
+          "[\"authenticated\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.cart_items.user_delete_cart_item_015ea46b",
+    "label": "Create RLS policy \"user_delete_cart_item_015ea46b\" on \"cart_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "user_delete_cart_item_015ea46b",
+        "table": "cart_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"user_delete_cart_item_015ea46b\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "cart_items",
+          "user_delete_cart_item_015ea46b"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"user_delete_cart_item_015ea46b\" on \"cart_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"user_delete_cart_item_015ea46b\"",
+        "sql": "CREATE POLICY \"user_delete_cart_item_015ea46b\" ON \"public\".\"cart_items\" AS PERMISSIVE FOR DELETE TO authenticated USING (EXISTS (\n  SELECT 1\n  FROM public.cart AS c\n  WHERE c.id = cart_id\n    AND c.user_id = auth.uid()\n))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"user_delete_cart_item_015ea46b\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "cart_items",
+          "user_delete_cart_item_015ea46b",
+          "DELETE",
+          "PERMISSIVE",
+          "[\"authenticated\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.cart_items.user_read_cart_item_efde1dd3",
+    "label": "Create RLS policy \"user_read_cart_item_efde1dd3\" on \"cart_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "user_read_cart_item_efde1dd3",
+        "table": "cart_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"user_read_cart_item_efde1dd3\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "cart_items",
+          "user_read_cart_item_efde1dd3"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"user_read_cart_item_efde1dd3\" on \"cart_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"user_read_cart_item_efde1dd3\"",
+        "sql": "CREATE POLICY \"user_read_cart_item_efde1dd3\" ON \"public\".\"cart_items\" AS PERMISSIVE FOR SELECT TO authenticated USING (EXISTS (\n  SELECT 1\n  FROM public.cart AS c\n  WHERE c.id = cart_id\n    AND c.user_id = auth.uid()\n))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"user_read_cart_item_efde1dd3\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "cart_items",
+          "user_read_cart_item_efde1dd3",
+          "SELECT",
+          "PERMISSIVE",
+          "[\"authenticated\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.cart_items.user_update_cart_item_0713dd9f",
+    "label": "Create RLS policy \"user_update_cart_item_0713dd9f\" on \"cart_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "user_update_cart_item_0713dd9f",
+        "table": "cart_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"user_update_cart_item_0713dd9f\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "cart_items",
+          "user_update_cart_item_0713dd9f"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"user_update_cart_item_0713dd9f\" on \"cart_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"user_update_cart_item_0713dd9f\"",
+        "sql": "CREATE POLICY \"user_update_cart_item_0713dd9f\" ON \"public\".\"cart_items\" AS PERMISSIVE FOR UPDATE TO authenticated USING (EXISTS (\n  SELECT 1\n  FROM public.cart AS c\n  WHERE c.id = cart_id\n    AND c.user_id = auth.uid()\n)) WITH CHECK (EXISTS (\n  SELECT 1\n  FROM public.cart AS c\n  WHERE c.id = cart_id\n    AND c.user_id = auth.uid()\n))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"user_update_cart_item_0713dd9f\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "cart_items",
+          "user_update_cart_item_0713dd9f",
+          "UPDATE",
+          "PERMISSIVE",
+          "[\"authenticated\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.favorites.user_create_favorites_eaa56c54",
+    "label": "Create RLS policy \"user_create_favorites_eaa56c54\" on \"favorites\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "user_create_favorites_eaa56c54",
+        "table": "favorites"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"user_create_favorites_eaa56c54\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "favorites",
+          "user_create_favorites_eaa56c54"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"user_create_favorites_eaa56c54\" on \"favorites\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"user_create_favorites_eaa56c54\"",
+        "sql": "CREATE POLICY \"user_create_favorites_eaa56c54\" ON \"public\".\"favorites\" AS PERMISSIVE FOR INSERT TO authenticated WITH CHECK (user_id = auth.uid())",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"user_create_favorites_eaa56c54\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "favorites",
+          "user_create_favorites_eaa56c54",
+          "INSERT",
+          "PERMISSIVE",
+          "[\"authenticated\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.favorites.user_delete_favorites_84193ebf",
+    "label": "Create RLS policy \"user_delete_favorites_84193ebf\" on \"favorites\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "user_delete_favorites_84193ebf",
+        "table": "favorites"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"user_delete_favorites_84193ebf\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "favorites",
+          "user_delete_favorites_84193ebf"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"user_delete_favorites_84193ebf\" on \"favorites\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"user_delete_favorites_84193ebf\"",
+        "sql": "CREATE POLICY \"user_delete_favorites_84193ebf\" ON \"public\".\"favorites\" AS PERMISSIVE FOR DELETE TO authenticated USING (user_id = auth.uid())",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"user_delete_favorites_84193ebf\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "favorites",
+          "user_delete_favorites_84193ebf",
+          "DELETE",
+          "PERMISSIVE",
+          "[\"authenticated\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.favorites.user_read_favorites_ce0c24a1",
+    "label": "Create RLS policy \"user_read_favorites_ce0c24a1\" on \"favorites\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "user_read_favorites_ce0c24a1",
+        "table": "favorites"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"user_read_favorites_ce0c24a1\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "favorites",
+          "user_read_favorites_ce0c24a1"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"user_read_favorites_ce0c24a1\" on \"favorites\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"user_read_favorites_ce0c24a1\"",
+        "sql": "CREATE POLICY \"user_read_favorites_ce0c24a1\" ON \"public\".\"favorites\" AS PERMISSIVE FOR SELECT TO authenticated USING (user_id = auth.uid())",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"user_read_favorites_ce0c24a1\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "favorites",
+          "user_read_favorites_ce0c24a1",
+          "SELECT",
+          "PERMISSIVE",
+          "[\"authenticated\"]"
+        ]
+      }
+    ]
+  }
+]

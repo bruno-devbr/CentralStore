@@ -14,13 +14,15 @@ namespace unbound {
 
 // User
 model User {
-  id        Uuid     @id
-  firstName String   @map("first_name")
-  lastName  String   @map("last_name")
-  email     String   @unique
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @default(now()) @onUpdate(now()) @map("updated_at")
+  id        Uuid       @id
+  firstName String     @map("first_name")
+  lastName  String     @map("last_name")
+  email     String     @unique
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @default(now()) @onUpdate(now()) @map("updated_at")
+  favorites Favorite[]
   addresses Adress[]
+  cart      Cart?
 
   @@map("users")
   @@rls
@@ -134,6 +136,8 @@ model Product {
   createdAt            DateTime                          @default(now()) @map("created_at")
   updatedAt            DateTime                          @default(now()) @onUpdate(now()) @map("updated_at")
   category             Category                          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  cartItems            CartItem[]
+  favorites            Favorite[]
 
   @@map("products")
   @@rls
@@ -143,4 +147,151 @@ policy_select user_read_product {
   target = Product
   roles = [authenticated, anon]
   using = sql`true`
+}
+
+// Cart
+model Cart {
+  id        Uuid       @id @onCreate(uuid())
+  userId    Uuid       @map("user_id") @unique
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @default(now()) @onUpdate(now()) @map("updated_at")
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cartItems CartItem[]
+
+  @@map("cart")
+  @@rls
+}
+
+policy_select user_read_cart {
+  target = Cart
+  roles = [authenticated]
+  using = sql`user_id = auth.uid()`
+}
+
+policy_insert user_create_cart {
+  target = Cart
+  roles = [authenticated]
+  withCheck = sql`user_id = auth.uid()`
+}
+
+policy_update user_update_cart {
+  target = Cart
+  roles = [authenticated]
+  using = sql`user_id = auth.uid()`
+  withCheck = sql`user_id = auth.uid()`
+}
+
+policy_delete user_delete_cart {
+  target = Cart
+  roles = [authenticated]
+  using = sql`user_id = auth.uid()`
+}
+
+// CartItem
+model CartItem {
+  id        Uuid     @id @onCreate(uuid())
+  cartId    Uuid     @map("cart_id")
+  productId Uuid     @map("product_id")
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @onUpdate(now()) @map("updated_at")
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@rls
+  @@map("cart_items")
+  @@unique([cartId, productId])
+  @@check(expression: sql`quantity > 0`, name: "cart_item_quantity_positive")
+}
+
+policy_select user_read_cart_item {
+  target = CartItem
+  roles = [authenticated]
+  using = sql`
+    EXISTS (
+      SELECT 1
+      FROM public.cart AS c
+      WHERE c.id = cart_id
+        AND c.user_id = auth.uid()
+    )
+  `
+}
+
+policy_insert user_create_cart_item {
+  target = CartItem
+  roles = [authenticated]
+  withCheck = sql`
+    EXISTS (
+      SELECT 1
+      FROM public.cart AS c
+      WHERE c.id = cart_id
+        AND c.user_id = auth.uid()
+    )
+  `
+}
+
+policy_update user_update_cart_item {
+  target = CartItem
+  roles = [authenticated]
+  using = sql`
+    EXISTS (
+      SELECT 1
+      FROM public.cart AS c
+      WHERE c.id = cart_id
+        AND c.user_id = auth.uid()
+    )
+  `
+  withCheck = sql`
+    EXISTS (
+      SELECT 1
+      FROM public.cart AS c
+      WHERE c.id = cart_id
+        AND c.user_id = auth.uid()
+    )
+  `
+}
+
+policy_delete user_delete_cart_item {
+  target = CartItem
+  roles = [authenticated]
+  using = sql`
+    EXISTS (
+      SELECT 1
+      FROM public.cart AS c
+      WHERE c.id = cart_id
+        AND c.user_id = auth.uid()
+    )
+  `
+}
+
+// Favorite
+model Favorite {
+  id        Uuid     @id @onCreate(uuid())
+  userId    Uuid     @map("user_id")
+  productId Uuid     @map("product_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@rls
+  @@map("favorites")
+  @@unique([userId, productId])
+}
+
+policy_select user_read_favorites {
+  target = Favorite
+  roles = [authenticated]
+  using = sql`user_id = auth.uid()`
+}
+
+policy_insert user_create_favorites {
+  target = Favorite
+  roles = [authenticated]
+  withCheck = sql`user_id = auth.uid()`
+}
+
+policy_delete user_delete_favorites {
+  target = Favorite
+  roles = [authenticated]
+  using = sql`user_id = auth.uid()`
 }
