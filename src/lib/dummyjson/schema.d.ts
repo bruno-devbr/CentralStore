@@ -1202,22 +1202,22 @@ export interface components {
     schemas: {
         Product: {
             /** @example 1 */
-            id?: number;
+            id: number;
             /** @example Essence Mascara Lash Princess */
-            title?: string;
+            title: string;
             /** @example The Essence Mascara Lash Princess is a popular mascara known for its volumizing and lengthening effects. Achieve dramatic lashes with this long-lasting and cruelty-free formula. */
-            description?: string;
+            description: string;
             /** @example beauty */
-            category?: string;
+            category: string;
             /** @example 9.99 */
-            price?: number;
+            price: number;
             /** @example 10.48 */
             discountPercentage?: number;
             /** @example 2.56 */
             rating?: number;
             /** @example 99 */
             stock?: number;
-            tags?: string[];
+            tags: string[];
             /** @example Essence */
             brand?: string;
             /** @example BEA-ESS-ESS-001 */
@@ -1264,7 +1264,7 @@ export interface components {
                 /** @example https://cdn.dummyjson.com/public/qr-code.png */
                 qrCode?: string;
             };
-            images?: string[];
+            images: string[];
             /** @example https://cdn.dummyjson.com/product-images/beauty/essence-mascara-lash-princess/thumbnail.webp */
             thumbnail?: string;
         };
