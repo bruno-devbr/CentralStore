@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { ZodError } from "zod";
 import { AppError } from "./app-error";
+import { AuthError } from "@supabase/supabase-js";
 
 export function getError(error: unknown) {
   // AppError
@@ -15,7 +17,37 @@ export function getError(error: unknown) {
     );
   }
 
-  // default error
+  // ZodError
+  if (error instanceof ZodError) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "VALIDATION_ERROR",
+          message: "Invalid request data.",
+          issues: error.issues.map((issue) => ({
+            path: issue.path,
+            message: issue.message,
+          })),
+        },
+      },
+      { status: 400 },
+    );
+  }
+
+  // AuthError
+  if (error instanceof AuthError) {
+    return NextResponse.json(
+      {
+        error: {
+          code: error.code ?? "AUTHENTICATION_ERROR",
+          message: error.message,
+        },
+      },
+      { status: error.status ?? 500 },
+    );
+  }
+
+  // Default error
   return NextResponse.json(
     {
       error: {
