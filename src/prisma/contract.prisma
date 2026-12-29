@@ -20,8 +20,11 @@ model User {
   email     String     @unique
   createdAt DateTime   @default(now()) @map("created_at")
   updatedAt DateTime   @default(now()) @onUpdate(now()) @map("updated_at")
+
   favorites Favorite[]
   addresses Adress[]
+  reviews   Review[]
+  orders    Order[]
   cart      Cart?
 
   @@map("users")
@@ -58,9 +61,11 @@ model Adress {
   isDefault     Boolean  @default(false) @map("is_default")
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @default(now()) @onUpdate(now()) @map("updated_at")
+
   user          User     @relation(fields: [userID], references: [id], onDelete: Cascade)
 
   @@map("addresses")
+  @@index([userID])
   @@rls
 }
 
@@ -97,6 +102,7 @@ model Category {
   dummyjsonSlug String?   @unique @map("dummyjson_slug")
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @default(now()) @onUpdate(now()) @map("updated_at")
+
   products      Product[]
 
   @@map("categories")
@@ -135,10 +141,20 @@ model Product {
   images               String[]
   createdAt            DateTime                          @default(now()) @map("created_at")
   updatedAt            DateTime                          @default(now()) @onUpdate(now()) @map("updated_at")
+
   category             Category                          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  orderItems           OrderItem[]
   cartItems            CartItem[]
   favorites            Favorite[]
+  reviews              Review[]
 
+  @@check(expression: sql`discount_percentage IS NULL OR (discount_percentage >= 0 AND discount_percentage <= 100)`, name: "product_discount_range")
+  @@check(expression: sql`minimum_order_quantity IS NULL OR minimum_order_quantity > 0`, name: "product_minimum_order_positive")
+  @@check(expression: sql`rating IS NULL OR (rating >= 0 AND rating <= 5)`, name: "product_rating_range")
+  @@check(expression: sql`stock >= 0`, name: "product_stock_nonnegative")
+  @@check(expression: sql`price > 0`, name: "product_price_positive")
+  @@index([categoryId])
   @@map("products")
   @@rls
 }
@@ -152,9 +168,10 @@ policy_select user_read_product {
 // Cart
 model Cart {
   id        Uuid       @id @onCreate(uuid())
-  userId    Uuid       @map("user_id") @unique
+  userId    Uuid       @unique @map("user_id")
   createdAt DateTime   @default(now()) @map("created_at")
   updatedAt DateTime   @default(now()) @onUpdate(now()) @map("updated_at")
+
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   cartItems CartItem[]
 
@@ -195,13 +212,15 @@ model CartItem {
   quantity  Int      @default(1)
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @default(now()) @onUpdate(now()) @map("updated_at")
+
   cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 
-  @@rls
-  @@map("cart_items")
-  @@unique([cartId, productId])
   @@check(expression: sql`quantity > 0`, name: "cart_item_quantity_positive")
+  @@unique([cartId, productId])
+  @@index([productId])
+  @@map("cart_items")
+  @@rls
 }
 
 policy_select user_read_cart_item {
@@ -270,12 +289,14 @@ model Favorite {
   userId    Uuid     @map("user_id")
   productId Uuid     @map("product_id")
   createdAt DateTime @default(now()) @map("created_at")
+
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 
-  @@rls
-  @@map("favorites")
   @@unique([userId, productId])
+  @@index([productId])
+  @@map("favorites")
+  @@rls
 }
 
 policy_select user_read_favorites {
@@ -292,6 +313,125 @@ policy_insert user_create_favorites {
 
 policy_delete user_delete_favorites {
   target = Favorite
+  roles = [authenticated]
+  using = sql`user_id = auth.uid()`
+}
+
+// Order
+model Order {
+  id            Uuid                             @id @onCreate(uuid())
+  userId        Uuid                             @map("user_id")
+  status        String                           @default("pending")
+  paymentStatus String                           @default("pending") @map("payment_status")
+  subtotal      Decimal(precision: 12, scale: 2)
+  shippingCost  Decimal(precision: 12, scale: 2) @default(0) @map("shipping_cost")
+  total         Decimal(precision: 12, scale: 2)
+  recipientName String                           @map("recipient_name")
+  postalCode    String                           @map("postal_code")
+  street        String
+  number        String
+  complement    String?
+  neighborhood  String
+  city          String
+  state         String
+  country       String
+  createdAt     DateTime                         @default(now()) @map("created_at")
+  updatedAt     DateTime                         @default(now()) @onUpdate(now()) @map("updated_at")
+
+  user          User                             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items         OrderItem[]
+
+  @@check(expression: sql`status IN ('pending', 'processing', 'shipped', 'delivered', 'cancelled')`, name: "order_status_valid")
+  @@check(expression: sql`payment_status IN ('pending', 'paid', 'failed', 'refunded')`, name: "order_payment_status_valid")
+  @@check(expression: sql`total = subtotal + shipping_cost`, name: "order_total_consistent")
+  @@check(expression: sql`shipping_cost >= 0`, name: "shipping_cost_nonnegative")
+  @@check(expression: sql`subtotal > 0`, name: "subtotal_positive")
+  @@check(expression: sql`total > 0`, name: "total_positive")
+  @@index([userId])
+  @@map("orders")
+  @@rls
+}
+
+policy_select user_read_order {
+  target = Order
+  roles = [authenticated]
+  using = sql`user_id = auth.uid()`
+}
+
+// OrderItem
+model OrderItem {
+  id        Uuid                             @id @onCreate(uuid())
+  orderId   Uuid                             @map("order_id")
+  productId Uuid                             @map("product_id")
+  quantity  Int
+  unitPrice Decimal(precision: 12, scale: 2) @map("unit_price")
+  createdAt DateTime                         @default(now()) @map("created_at")
+
+  order     Order                            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product                          @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@check(expression: sql`quantity > 0`, name: "order_item_quantity_positive")
+  @@check(expression: sql`unit_price >= 0`, name: "unit_price_nonnegative")
+  @@unique([orderId, productId])
+  @@index([productId])
+  @@map("order_items")
+  @@rls
+}
+
+policy_select user_read_order_item {
+  target = OrderItem
+  roles = [authenticated]
+  using = sql`
+    EXISTS (
+      SELECT 1
+      FROM public.orders AS o
+      WHERE o.id = order_id
+        AND o.user_id = auth.uid()
+    )
+  `
+}
+
+// Review
+model Review {
+  id        Uuid     @id @onCreate(uuid())
+  userId    Uuid     @map("user_id")
+  productId Uuid     @map("product_id")
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @onUpdate(now()) @map("updated_at")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@check(expression: sql`rating >= 1 AND rating <= 5`, name: "review_rating_range")
+  @@unique([userId, productId])
+  @@index([productId])
+  @@map("reviews")
+  @@rls
+}
+
+policy_select user_read_review {
+  target = Review
+  roles = [authenticated, anon]
+  using = sql`true`
+}
+
+policy_insert user_create_review {
+  target = Review
+  roles = [authenticated]
+  withCheck = sql`user_id = auth.uid()`
+}
+
+policy_update user_update_review {
+  target = Review
+  roles = [authenticated]
+  using = sql`user_id = auth.uid()`
+  withCheck = sql`user_id = auth.uid()`
+}
+
+policy_delete user_delete_review {
+  target = Review
   roles = [authenticated]
   using = sql`user_id = auth.uid()`
 }
