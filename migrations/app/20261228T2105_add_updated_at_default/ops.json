@@ -1,0 +1,38 @@
+[
+  {
+    "id": "setDefault.users.updated_at",
+    "label": "Set default on \"users\".\"updated_at\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "updated_at",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"updated_at\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "users",
+          "updated_at"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"updated_at\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set default on \"updated_at\"",
+        "sql": "ALTER TABLE \"public\".\"users\" ALTER COLUMN \"updated_at\" SET DEFAULT (now())"
+      }
+    ],
+    "postcheck": []
+  }
+]

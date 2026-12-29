@@ -1,0 +1,78 @@
+[
+  {
+    "id": "renameColumn.products.discountPercentage",
+    "label": "Rename column \"products\".\"discountPercentage\" to \"discount_percentage\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "discount_percentage",
+        "table": "products"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"discountPercentage\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "products",
+          "discountPercentage"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"discountPercentage\" on \"products\""
+        }
+      },
+      {
+        "description": "ensure column \"discount_percentage\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "products",
+          "discount_percentage"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"discount_percentage\" on \"products\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename column \"discountPercentage\" to \"discount_percentage\"",
+        "sql": "ALTER TABLE \"public\".\"products\" RENAME COLUMN \"discountPercentage\" TO \"discount_percentage\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"discount_percentage\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "products",
+          "discount_percentage"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"discount_percentage\" on \"products\""
+        }
+      },
+      {
+        "description": "verify column \"discountPercentage\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "products",
+          "discountPercentage"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"discountPercentage\" on \"products\""
+        }
+      }
+    ]
+  }
+]
