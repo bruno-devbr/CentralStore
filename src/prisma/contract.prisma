@@ -1,10 +1,14 @@
 // use prisma-8
 capabilities {
+  +postgres17
   +postgresDriver
 }
 
 namespace unbound {
   role authenticated {
+  }
+
+  role anon {
   }
 }
 
@@ -81,4 +85,62 @@ policy_delete user_delete_adress {
   target = Adress
   roles = [authenticated]
   using = sql`user_id = auth.uid()`
+}
+
+// Category
+model Category {
+  id            Uuid      @id @onCreate(uuid())
+  name          String
+  slug          String    @unique
+  dummyjsonSlug String?   @unique @map("dummyjson_slug")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @default(now()) @onUpdate(now()) @map("updated_at")
+  products      Product[]
+
+  @@map("categories")
+  @@rls
+}
+
+policy_select user_read_category {
+  target = Category
+  roles = [anon, authenticated]
+  using = sql`true`
+}
+
+// Product
+model Product {
+  id                   Uuid                              @id @onCreate(uuid())
+  dummyjsonId          Int                               @unique @map("dummyjson_id")
+  categoryId           Uuid                              @map("category_id")
+  title                String
+  description          String
+  price                Decimal(precision: 12, scale: 2)
+  discountPercentage   Decimal(precision: 5, scale: 2)?  @map("discount_percentage")
+  rating               Decimal(precision: 3, scale: 2)?
+  stock                Int                               @default(0)
+  tags                 String[]
+  brand                String?
+  sku                  String?
+  weight               Decimal(precision: 10, scale: 2)?
+  dimensions           Json?
+  warrantyInformation  String?                           @map("warranty_information")
+  shippingInformation  String?                           @map("shipping_information")
+  availabilityStatus   String?                           @map("availability_status")
+  returnPolicy         String?                           @map("return_policy")
+  minimumOrderQuantity Int?                              @map("minimum_order_quantity")
+  meta                 Json?
+  thumbnail            String?
+  images               String[]
+  createdAt            DateTime                          @default(now()) @map("created_at")
+  updatedAt            DateTime                          @default(now()) @onUpdate(now()) @map("updated_at")
+  category             Category                          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@map("products")
+  @@rls
+}
+
+policy_select user_read_product {
+  target = Product
+  roles = [authenticated, anon]
+  using = sql`true`
 }
