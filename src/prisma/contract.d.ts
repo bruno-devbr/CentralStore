@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'d11bab6be6f611cec24765fa7e9eebfbb8a3ea85ff711a6380819a3c0651037c'>;
+  StorageHashBase<'db601c2b6af0ec7a0043102571a259e3e7a2d65fa8cd2a49b64d81c21089fcb7'>;
 export type ExecutionHash =
   ExecutionHashBase<'312ff0ed70dca2d440e84373e5be017fbdf116263bbf13369619d484673320f1'>;
 export type ProfileHash =
@@ -339,7 +339,7 @@ export namespace Models {
     state: FieldOutputTypes['public']['Adress']['state'];
     street: FieldOutputTypes['public']['Adress']['street'];
     updatedAt: FieldOutputTypes['public']['Adress']['updatedAt'];
-    userID: FieldOutputTypes['public']['Adress']['userID'];
+    userId: FieldOutputTypes['public']['Adress']['userId'];
     user: public_User;
     readonly [RelationKeys]?: 'user';
   };
@@ -410,6 +410,7 @@ export namespace Models {
     id: FieldOutputTypes['public']['OrderItem']['id'];
     orderId: FieldOutputTypes['public']['OrderItem']['orderId'];
     productId: FieldOutputTypes['public']['OrderItem']['productId'];
+    productTitle: FieldOutputTypes['public']['OrderItem']['productTitle'];
     quantity: FieldOutputTypes['public']['OrderItem']['quantity'];
     unitPrice: FieldOutputTypes['public']['OrderItem']['unitPrice'];
     order: public_Order;
@@ -613,6 +614,13 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
               indexes: readonly [
+                {
+                  readonly name: 'addresses_one_default_per_user_edfc551a';
+                  readonly prefix: 'addresses_one_default_per_user';
+                  readonly columns: readonly ['user_id'];
+                  readonly where: '(is_default = true)';
+                  readonly unique: true;
+                },
                 {
                   readonly name: 'addresses_user_id_idx_6c952402';
                   readonly prefix: 'addresses_user_id_idx';
@@ -922,6 +930,12 @@ type ContractBase = Omit<
                 readonly product_id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly product_title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -1561,7 +1575,7 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
-              readonly userID: {
+              readonly userId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
@@ -1572,7 +1586,7 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['userID'];
+                  readonly localFields: readonly ['userId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -1595,7 +1609,7 @@ type ContractBase = Omit<
                 readonly state: { readonly column: 'state' };
                 readonly street: { readonly column: 'street' };
                 readonly updatedAt: { readonly column: 'updated_at' };
-                readonly userID: { readonly column: 'user_id' };
+                readonly userId: { readonly column: 'user_id' };
               };
             };
           };
@@ -2012,6 +2026,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly productTitle: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly quantity: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -2059,6 +2077,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly orderId: { readonly column: 'order_id' };
                 readonly productId: { readonly column: 'product_id' };
+                readonly productTitle: { readonly column: 'product_title' };
                 readonly quantity: { readonly column: 'quantity' };
                 readonly unitPrice: { readonly column: 'unit_price' };
               };
@@ -2398,7 +2417,7 @@ type ContractBase = Omit<
                 readonly cardinality: '1:N';
                 readonly on: {
                   readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['userID'];
+                  readonly targetFields: readonly ['userId'];
                 };
               };
               readonly cart: {

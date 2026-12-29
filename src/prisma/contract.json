@@ -155,7 +155,7 @@
                   }
                 }
               },
-              "userID": {
+              "userId": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
@@ -169,7 +169,7 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
-                    "userID"
+                    "userId"
                   ],
                   "targetFields": [
                     "id"
@@ -225,7 +225,7 @@
                 "updatedAt": {
                   "column": "updated_at"
                 },
-                "userID": {
+                "userId": {
                   "column": "user_id"
                 }
               },
@@ -886,6 +886,13 @@
                   "kind": "scalar"
                 }
               },
+              "productTitle": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "quantity": {
                 "nullable": false,
                 "type": {
@@ -952,6 +959,9 @@
                 },
                 "productId": {
                   "column": "product_id"
+                },
+                "productTitle": {
+                  "column": "product_title"
                 },
                 "quantity": {
                   "column": "quantity"
@@ -1499,7 +1509,7 @@
                     "id"
                   ],
                   "targetFields": [
-                    "userID"
+                    "userId"
                   ]
                 },
                 "to": {
@@ -1657,7 +1667,7 @@
             },
             "user_create_review": {
               "kind": "policy",
-              "name": "user_create_review_eaa56c54",
+              "name": "user_create_review_e36cbebf",
               "namespaceId": "public",
               "operation": "insert",
               "permissive": true,
@@ -1666,7 +1676,7 @@
                 "authenticated"
               ],
               "tableName": "reviews",
-              "withCheck": "user_id = auth.uid()"
+              "withCheck": "user_id = auth.uid()\nAND EXISTS (\n  SELECT 1\n  FROM public.orders AS o\n  INNER JOIN public.order_items AS oi\n    ON oi.order_id = o.id\n  WHERE o.user_id = auth.uid()\n    AND o.payment_status = 'paid'\n    AND oi.product_id = reviews.product_id\n)"
             },
             "user_delete_adress": {
               "kind": "policy",
@@ -1908,23 +1918,9 @@
               "using": "EXISTS (\n  SELECT 1\n  FROM public.cart AS c\n  WHERE c.id = cart_id\n    AND c.user_id = auth.uid()\n)",
               "withCheck": "EXISTS (\n  SELECT 1\n  FROM public.cart AS c\n  WHERE c.id = cart_id\n    AND c.user_id = auth.uid()\n)"
             },
-            "user_update_own": {
-              "kind": "policy",
-              "name": "user_update_own_988f7d40",
-              "namespaceId": "public",
-              "operation": "update",
-              "permissive": true,
-              "prefix": "user_update_own",
-              "roles": [
-                "authenticated"
-              ],
-              "tableName": "users",
-              "using": "id = auth.uid()",
-              "withCheck": "id = auth.uid()"
-            },
             "user_update_review": {
               "kind": "policy",
-              "name": "user_update_review_02d9168f",
+              "name": "user_update_review_6f67753d",
               "namespaceId": "public",
               "operation": "update",
               "permissive": true,
@@ -1934,7 +1930,7 @@
               ],
               "tableName": "reviews",
               "using": "user_id = auth.uid()",
-              "withCheck": "user_id = auth.uid()"
+              "withCheck": "user_id = auth.uid()\nAND EXISTS (\n  SELECT 1\n  FROM public.orders AS o\n  INNER JOIN public.order_items AS oi\n    ON oi.order_id = o.id\n  WHERE o.user_id = auth.uid()\n    AND o.payment_status = 'paid'\n    AND oi.product_id = reviews.product_id\n)"
             }
           },
           "rls": {
@@ -2109,6 +2105,15 @@
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "user_id"
+                  ],
+                  "name": "addresses_one_default_per_user_edfc551a",
+                  "prefix": "addresses_one_default_per_user",
+                  "unique": true,
+                  "where": "(is_default = true)"
+                },
                 {
                   "columns": [
                     "user_id"
@@ -2542,6 +2547,11 @@
                 "product_id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "product_title": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "nullable": false
                 },
                 "quantity": {
@@ -3302,7 +3312,7 @@
         "kind": "postgres-unbound-schema"
       }
     },
-    "storageHash": "d11bab6be6f611cec24765fa7e9eebfbb8a3ea85ff711a6380819a3c0651037c"
+    "storageHash": "db601c2b6af0ec7a0043102571a259e3e7a2d65fa8cd2a49b64d81c21089fcb7"
   },
   "execution": {
     "executionHash": "312ff0ed70dca2d440e84373e5be017fbdf116263bbf13369619d484673320f1",

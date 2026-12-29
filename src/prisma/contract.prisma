@@ -37,17 +37,10 @@ policy_select user_read_own {
   using = sql`id = auth.uid()`
 }
 
-policy_update user_update_own {
-  target = User
-  roles = [authenticated]
-  using = sql`id = auth.uid()`
-  withCheck = sql`id = auth.uid()`
-}
-
 // Adress
 model Adress {
   id            Uuid     @id @onCreate(uuid())
-  userID        Uuid     @map("user_id")
+  userId        Uuid     @map("user_id")
   name          String
   recipientName String   @map("recipient_name")
   postalCode    String   @map("postal_code")
@@ -62,10 +55,11 @@ model Adress {
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @default(now()) @onUpdate(now()) @map("updated_at")
 
-  user          User     @relation(fields: [userID], references: [id], onDelete: Cascade)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("addresses")
-  @@index([userID])
+  @@index([userId])
+  @@index([userId], where: sql`(is_default = true)`, unique: true, name: "addresses_one_default_per_user")
   @@rls
 }
 
@@ -360,15 +354,16 @@ policy_select user_read_order {
 
 // OrderItem
 model OrderItem {
-  id        Uuid                             @id @onCreate(uuid())
-  orderId   Uuid                             @map("order_id")
-  productId Uuid                             @map("product_id")
-  quantity  Int
-  unitPrice Decimal(precision: 12, scale: 2) @map("unit_price")
-  createdAt DateTime                         @default(now()) @map("created_at")
+  id           Uuid                             @id @onCreate(uuid())
+  orderId      Uuid                             @map("order_id")
+  productId    Uuid                             @map("product_id")
+  productTitle String                           @map("product_title")
+  quantity     Int
+  unitPrice    Decimal(precision: 12, scale: 2) @map("unit_price")
+  createdAt    DateTime                         @default(now()) @map("created_at")
 
-  order     Order                            @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product   Product                          @relation(fields: [productId], references: [id], onDelete: Restrict)
+  order        Order                            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product      Product                          @relation(fields: [productId], references: [id], onDelete: Restrict)
 
   @@check(expression: sql`quantity > 0`, name: "order_item_quantity_positive")
   @@check(expression: sql`unit_price >= 0`, name: "unit_price_nonnegative")
@@ -420,14 +415,36 @@ policy_select user_read_review {
 policy_insert user_create_review {
   target = Review
   roles = [authenticated]
-  withCheck = sql`user_id = auth.uid()`
+  withCheck = sql`
+    user_id = auth.uid()
+    AND EXISTS (
+      SELECT 1
+      FROM public.orders AS o
+      INNER JOIN public.order_items AS oi
+        ON oi.order_id = o.id
+      WHERE o.user_id = auth.uid()
+        AND o.payment_status = 'paid'
+        AND oi.product_id = reviews.product_id
+    )
+  `
 }
 
 policy_update user_update_review {
   target = Review
   roles = [authenticated]
   using = sql`user_id = auth.uid()`
-  withCheck = sql`user_id = auth.uid()`
+  withCheck = sql`
+    user_id = auth.uid()
+    AND EXISTS (
+      SELECT 1
+      FROM public.orders AS o
+      INNER JOIN public.order_items AS oi
+        ON oi.order_id = o.id
+      WHERE o.user_id = auth.uid()
+        AND o.payment_status = 'paid'
+        AND oi.product_id = reviews.product_id
+    )
+  `
 }
 
 policy_delete user_delete_review {
