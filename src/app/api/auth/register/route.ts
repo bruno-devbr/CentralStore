@@ -3,65 +3,48 @@ import { getError } from "@/lib/errors/get-error";
 import { AuthBodySchema } from "@/lib/schemas/auth";
 import { createClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
+import {
+  createAuthCallbackUrl,
+  getSafeNextPath,
+} from "@/lib/supabase/redirect";
 
 export async function POST(req: NextRequest) {
   try {
-    const supabase = await createClient(); // Initialize the Supabase server client.
-    const body = await req.json(); // Parse the request body.
+    const supabase = await createClient();
+    const body = await req.json();
 
-    const { data: schema, error: schemaError } = AuthBodySchema.safeParse(body); // Validate the request body against the authentication schema.
+    // Validate the request body against the authentication schema.
+    const { data: schema, error: schemaError } = AuthBodySchema.safeParse(body);
 
     if (schemaError) {
       throw schemaError;
     }
 
     const provider = schema.provider;
-    const requestedNext = req.nextUrl.searchParams.get("next") ?? "/"; // Retrieve the requested destination after authentication.
-
-    // Default to the home page if the requested destination is invalid.
-    let safeNext = "/";
-
-    try {
-      const target = new URL(requestedNext, req.nextUrl.origin);
-
-      // Allow only relative paths pointing to the current application.
-      if (
-        target.origin === req.nextUrl.origin &&
-        requestedNext.startsWith("/") &&
-        !requestedNext.startsWith("//") &&
-        !requestedNext.startsWith("/\\")
-      ) {
-        safeNext = `${target.pathname}${target.search}${target.hash}`;
-      }
-    } catch {
-      // Keep the default destination when URL parsing fails.
-      safeNext = "/";
-    }
-
-    // Build the authentication callback URL.
-    const redirectTo = new URL(
-      "/api/auth/callback",
-      process.env.NEXT_PUBLIC_SITE_URL!,
-    );
-
-    // Preserve the original destination through the authentication flow.
-    redirectTo.searchParams.set("next", safeNext);
 
     // Handle email and password registration.
     if (provider === "email") {
-      const user_values = schema.user_values!;
+      const userValues = schema.user_values!;
+
+      // Validate the requested destination and build the authentication callback URL.
+      const safeNext = getSafeNextPath(
+        req.nextUrl.searchParams.get("next"),
+        req.nextUrl.origin,
+      );
+
+      const redirectTo = createAuthCallbackUrl(safeNext);
 
       const { error } = await supabase.auth.signUp({
-        email: user_values.email,
-        password: user_values.password,
+        email: userValues.email,
+        password: userValues.password,
         options: {
           // Store additional user information in the authentication metadata.
           data: {
-            first_name: user_values.first_name,
-            last_name: user_values.last_name,
+            first_name: userValues.first_name,
+            last_name: userValues.last_name,
           },
 
-          // Redirect users to the callback after email confirmation.
+          // Redirect users to the authentication callback after email confirmation.
           emailRedirectTo: redirectTo.toString(),
         },
       });
@@ -81,12 +64,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Handle OAuth authentication with GitHub and Google.
+    // Handle OAuth registration with GitHub and Google.
     if (provider === "github" || provider === "google") {
+      // Validate the requested destination and build the authentication callback URL.
+      const safeNext = getSafeNextPath(
+        req.nextUrl.searchParams.get("next"),
+        req.nextUrl.origin,
+      );
+
+      const redirectTo = createAuthCallbackUrl(safeNext);
+
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          // Redirect the OAuth provider back to the authentication callback.
+          // Redirect the OAuth provider back to the application's authentication callback.
           redirectTo: redirectTo.toString(),
         },
       });
@@ -95,7 +86,15 @@ export async function POST(req: NextRequest) {
         throw error;
       }
 
-      // Return the OAuth authorization URL to the frontend.
+      if (!data.url) {
+        throw new AppError(
+          "OAUTH_URL_NOT_AVAILABLE",
+          500,
+          "OAuth authorization URL could not be generated.",
+        );
+      }
+
+      // Return the OAuth authorization URL for the frontend to handle the redirect.
       return NextResponse.json({
         data: {
           url: data.url,
