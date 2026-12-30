@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
-import { AuthError } from "@supabase/supabase-js";
+import { AuthError, PostgrestError } from "@supabase/supabase-js";
 import { AppError } from "../errors/app-error";
 
 export function getError(error: unknown) {
@@ -44,6 +44,19 @@ export function getError(error: unknown) {
         },
       },
       { status: error.status ?? 500 },
+    );
+  }
+
+  // PostgrestError
+  if (error instanceof PostgrestError) {
+    return NextResponse.json(
+      {
+        error: {
+          code: error.code,
+          message: error.message,
+        },
+      },
+      { status: 500 },
     );
   }
 
