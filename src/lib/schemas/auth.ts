@@ -41,3 +41,7 @@ export const LoginBodySchema = z
       });
     }
   });
+
+export const RequestPasswordResetSchema = z.object({
+  email: z.email(),
+});
