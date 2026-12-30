@@ -16,3 +16,9 @@ export const UpdateEmailSchema = z
     email: z.email().trim().max(254),
   })
   .strict();
+
+export const UpdatePasswordSchema = z
+  .object({
+    password: z.string().min(8).max(72),
+  })
+  .strict();
