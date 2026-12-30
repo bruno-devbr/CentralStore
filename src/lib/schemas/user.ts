@@ -10,3 +10,9 @@ export const UpdateUserSchema = z
     (data) => data.first_name !== undefined || data.last_name !== undefined,
     { message: "At least one field must be provided" },
   );
+
+export const UpdateEmailSchema = z
+  .object({
+    email: z.email().trim().max(254),
+  })
+  .strict();
