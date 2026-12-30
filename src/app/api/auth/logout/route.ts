@@ -1,4 +1,4 @@
-import { getError } from "@/lib/errors/get-error";
+import { getError } from "@/lib/api/getError";
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
 

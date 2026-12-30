@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
-import { AppError } from "./app-error";
 import { AuthError } from "@supabase/supabase-js";
+import { AppError } from "../errors/app-error";
 
 export function getError(error: unknown) {
   // AppError

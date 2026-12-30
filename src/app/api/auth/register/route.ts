@@ -1,5 +1,4 @@
 import { AppError } from "@/lib/errors/app-error";
-import { getError } from "@/lib/errors/get-error";
 import { AuthBodySchema } from "@/lib/schemas/auth";
 import { createClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
@@ -7,6 +6,7 @@ import {
   createAuthCallbackUrl,
   getSafeNextPath,
 } from "@/lib/supabase/redirect";
+import { getError } from "@/lib/api/getError";
 
 export async function POST(req: NextRequest) {
   try {
